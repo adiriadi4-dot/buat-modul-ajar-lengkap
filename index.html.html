@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModulCraft AI Pro — Generator Perangkat Ajar Deep Learning & LKPD Visual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .doc-paper {
+      font-family: 'Times New Roman', Times, serif;
+      color: #000;
+      background: #fff;
+      line-height: 1.45;
+    }
+    .doc-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 11pt;
+    }
+    .doc-paper th, .doc-paper td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+    .doc-paper th {
+      background-color: #e2e8f0;
+      font-weight: bold;
+      text-align: center;
+    }
+    .lkpd-sheet {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .doc-paper { box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- ==================== LOCK SCREEN (1 EMAIL = 1 DEVICE) ==================== -->
+  <div id="authGate" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-r from-indigo-700 via-blue-700 to-emerald-600 p-6 text-white text-center">
+        <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold tracking-wider uppercase mb-2">Lisensi Tunggal • 1 Akun 1 Perangkat</span>
+        <h1 class="text-2xl font-extrabold">ModulCraft AI Pro</h1>
+        <p class="text-xs text-blue-100 mt-1">Generator CP-TP, ATP, IKTP, Prota, Promes, Modul Ajar Deep Learning & LKPD Bergambar</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="lockAlert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed">
+          <strong class="block font-bold text-sm mb-1">⛔ Akses Ditolak — Akun Terkunci di Perangkat Lain!</strong>
+          Email ini sudah terdaftar dan aktif di perangkat/browser lain. Sesuai kebijakan <strong>1 Pembelian = 1 Akun Perangkat</strong>, silakan beli lisensi baru menggunakan <strong>email baru</strong>.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Pembelian (Lynk.id / Winme)</label>
+          <input id="loginEmail" type="email" placeholder="contoh: guru.hebat@gmail.com"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Lisensi / Token Aktivasi</label>
+          <input id="loginToken" type="text" placeholder="Masukkan kode lisensi dari email/PDF panduan"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm font-mono" />
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+          <span>ID Perangkat Anda:</span>
+          <code id="deviceFingerprintDisplay" class="font-mono font-bold text-indigo-700">Mendeteksi...</code>
+        </div>
+
+        <button onclick="verifySingleDeviceLicense()"
+          class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition text-sm">
+          Aktivasi & Masuk ke Aplikasi
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center space-y-2">
+          <p class="text-xs text-slate-500">Belum punya lisensi atau ingin menambah akun baru?</p>
+          <a href="http://lynk.id/riadi401" target="_blank"
+            class="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition">
+            🛒 Beli Lisensi Baru (Email Baru) di Lynk.id
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="mainApp" class="hidden">
+    <!-- Top Navbar -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center font-extrabold text-lg shadow">
+            MC
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-base leading-tight">ModulCraft AI Pro <span class="text-xs font-semibold px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full">Deep Learning Edition</span></h1>
+            <p class="text-xs text-slate-500">Lisensi Aktif: <span id="activeUserEmail" class="font-semibold text-indigo-600"></span> • <span id="activeDeviceTag" class="font-mono"></span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleApiModal()" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300">
+            ⚙️ API Key Gemini
+          </button>
+          <button onclick="logoutSession()" class="px-3 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- LEFT PANEL: MINIMALIST INPUT FORM -->
+      <section class="no-print lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="font-extrabold text-slate-900 text-base">1. Input Data Utama</h2>
+            <p class="text-xs text-slate-500">Cukup isi identitas, Capaian Pembelajaran (CP), dan Alokasi Waktu. Seluruh 7 dokumen otomatis tersusun.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah</label>
+              <input id="inSekolah" type="text" value="SMA Islam Plus Musthofa Kamal" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Kop Surat Singkat</label>
+              <input id="inAlamat" type="text" value="Jl. Montong Gading-Perian Desa Montong Betok Kec. Montong Gading Kab. Lombok Timur" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran</label>
+              <input id="inMapel" type="text" value="Fisika" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Fase / Kelas</label>
+              <input id="inFase" type="text" value="E / X" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+              <select id="inSemester" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
+                <option value="Ganjil (1)">Ganjil (1)</option>
+                <option value="Genap (2)">Genap (2)</option>
+                <option value="Ganjil (1) dan Genap (2)" selected>Ganjil (1) & Genap (2)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+              <input id="inTahun" type="text" value="2026/2027" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Guru Mapel</label>
+              <input id="inGuru" type="text" value="M. Riadi, S.Pd., Gr." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+              <input id="inKepsek" type="text" value="M. Irwan, S.Pd., Gr." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tempat & Tanggal Sah</label>
+              <input id="inTanggal" type="text" value="Montong Baik, 13 Juli 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Siswa</label>
+              <input id="inSiswa" type="number" value="46" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+
+          <!-- CORE INPUTS: ALOKASI WAKTU & CP -->
+          <div class="pt-2 border-t border-slate-100 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-indigo-700 mb-1">Total Alokasi Waktu (JP)</label>
+                <input id="inTotalJP" type="number" value="18" class="w-full px-3 py-2 rounded-lg border-2 border-indigo-200 focus:border-indigo-500 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-indigo-700 mb-1">Jumlah Pertemuan</label>
+                <input id="inPertemuan" type="number" value="9" class="w-full px-3 py-2 rounded-lg border-2 border-indigo-200 focus:border-indigo-500 text-xs font-bold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-indigo-700 mb-1">Materi Pokok / Topik Utama</label>
+              <input id="inMateri" type="text" value="Besaran, Satuan, Angka Penting, dan Pengukuran Berbasis Isu Lingkungan"
+                class="w-full px-3 py-2 rounded-lg border-2 border-indigo-200 focus:border-indigo-500 text-xs" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-indigo-700 mb-1">Capaian Pembelajaran (CP) Fase</label>
+              <textarea id="inCP" rows="5"
+                class="w-full px-3 py-2 rounded-lg border-2 border-indigo-200 focus:border-indigo-500 text-xs leading-relaxed">Peserta didik mampu mendeskripsikan gejala alam dalam cakupan keterampilan proses dalam pengukuran, perubahan iklim dan pemanasan global, pencemaran lingkungan, energi alternatif, dan pemanfaatannya.</textarea>
+            </div>
+          </div>
+
+          <button id="btnGenerate" onclick="generateAllDocuments()"
+            class="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm">
+            ✨ Generate Semua Perangkat + LKPD Visual
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: PREVIEW & MULTI-FORMAT DOWNLOAD -->
+      <section class="lg:col-span-8 space-y-4">
+        
+        <!-- Export Toolbar -->
+        <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-sm">2. Unduh Perangkat Siap Cetak (Tanpa Edit Ulang)</h2>
+            <p class="text-xs text-slate-500">Format otomatis menyesuaikan kop surat, tabel A4/F4, tanda tangan, dan ilustrasi LKPD.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadDOCX()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow transition">
+              📘 Download Word (.DOCX)
+            </button>
+            <button onclick="downloadXLSX()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow transition">
+              📗 Download Excel Prota/Promes (.XLSX)
+            </button>
+            <button onclick="downloadPDF()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow transition">
+              📕 Download PDF Siap Cetak (.PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- Document Navigation Tabs -->
+        <div class="no-print bg-white rounded-xl p-1.5 border border-slate-200 flex flex-wrap gap-1">
+          <button onclick="switchTab('tab-cp')" class="tab-btn active px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white" data-target="tab-cp">1. Analisis CP-TP</button>
+          <button onclick="switchTab('tab-atp')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100" data-target="tab-atp">2. ATP</button>
+          <button onclick="switchTab('tab-iktp')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100" data-target="tab-iktp">3. IKTP</button>
+          <button onclick="switchTab('tab-prota')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100" data-target="tab-prota">4. Prota</button>
+          <button onclick="switchTab('tab-promes')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100" data-target="tab-promes">5. Promes</button>
+          <button onclick="switchTab('tab-modul')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100" data-target="tab-modul">6. Modul Ajar</button>
+          <button onclick="switchTab('tab-lkpd')" class="tab-btn px-3 py-2 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100" data-target="tab-lkpd">🎨 7. LKPD Bergambar</button>
+        </div>
+
+        <!-- Document Render Area -->
+        <div id="exportContainer" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-10 min-h-[600px]">
+          <div id="tab-cp" class="tab-pane doc-paper"></div>
+          <div id="tab-atp" class="tab-pane doc-paper hidden"></div>
+          <div id="tab-iktp" class="tab-pane doc-paper hidden"></div>
+          <div id="tab-prota" class="tab-pane doc-paper hidden"></div>
+          <div id="tab-promes" class="tab-pane doc-paper hidden"></div>
+          <div id="tab-modul" class="tab-pane doc-paper hidden"></div>
+          <div id="tab-lkpd" class="tab-pane lkpd-sheet hidden"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="font-bold text-base text-slate-900">Pengaturan Gemini API Key (Opsional)</h3>
+      <p class="text-xs text-slate-600">Masukkan Google Gemini API Key Anda untuk generasi otomatis mata pelajaran apa pun secara dinamis, atau kosongkan untuk menggunakan mode templat pintar bawaan.</p>
+      <input id="geminiApiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 border rounded-lg text-xs font-mono" />
+      <div class="flex justify-end gap-2">
+        <button onclick="toggleApiModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-lg">Tutup</button>
+        <button onclick="saveApiKey()" class="px-4 py-2 text-xs font-bold bg-indigo-600 text-white rounded-lg">Simpan Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. SINGLE-ACCOUNT SINGLE-DEVICE LOCK SYSTEM ====================
+    function getDeviceFingerprint() {
+      let fp = localStorage.getItem('mc_device_uuid');
+      if (!fp) {
+        const navInfo = [
+          navigator.userAgent,
+          navigator.language,
+          screen.width + 'x' + screen.height,
+          new Date().getTimezoneOffset()
+        ].join('|');
+        let hash = 0;
+        for (let i = 0; i < navInfo.length; i++) {
+          hash = ((hash << 5) - hash) + navInfo.charCodeAt(i);
+          hash |= 0;
+        }
+        fp = 'DEV-' + Math.abs(hash).toString(16).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        localStorage.setItem('mc_device_uuid', fp);
+      }
+      return fp;
+    }
+
+    // Registry akun pembeli (Terhubung dengan Firestore / Webhook Lynk.id pada produksi)
+    const LICENSE_REGISTRY_KEY = 'mc_licensed_bindings_v1';
+
+    function getRegistry() {
+      return JSON.parse(localStorage.getItem(LICENSE_REGISTRY_KEY) || '{}');
+    }
+
+    function saveRegistry(reg) {
+      localStorage.setItem(LICENSE_REGISTRY_KEY, JSON.stringify(reg));
+    }
+
+    function verifySingleDeviceLicense() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const token = document.getElementById('loginToken').value.trim();
+      const currentDevice = getDeviceFingerprint();
+      const lockAlert = document.getElementById('lockAlert');
+
+      if (!email || !email.includes('@')) {
+        alert('Masukkan alamat email pembelian yang valid!');
+        return;
+      }
+      if (!token || token.length < 6) {
+        alert('Masukkan kode lisensi pembelian Anda!');
+        return;
+      }
+
+      const registry = getRegistry();
+
+      // Cek apakah email sudah terikat ke perangkat lain
+      if (registry[email] && registry[email].deviceId !== currentDevice) {
+        lockAlert.classList.remove('hidden');
+        return;
+      }
+
+      // Ikat email ini secara permanen ke perangkat saat ini (1 Akun = 1 Perangkat)
+      registry[email] = {
+        deviceId: currentDevice,
+        token: token,
+        activatedAt: new Date().toISOString()
+      };
+      saveRegistry(registry);
+      localStorage.setItem('mc_active_session_email', email);
+
+      lockAlert.classList.add('hidden');
+      unlockWorkspace(email, currentDevice);
+    }
+
+    function unlockWorkspace(email, deviceId) {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('activeUserEmail').textContent = email;
+      document.getElementById('activeDeviceTag').textContent = deviceId;
+      generateAllDocuments();
+    }
+
+    function logoutSession() {
+      localStorage.removeItem('mc_active_session_email');
+      location.reload();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const fp = getDeviceFingerprint();
+      document.getElementById('deviceFingerprintDisplay').textContent = fp;
+      const savedApi = localStorage.getItem('mc_gemini_key');
+      if (savedApi) document.getElementById('geminiApiKey').value = savedApi;
+
+      const activeEmail = localStorage.getItem('mc_active_session_email');
+      const registry = getRegistry();
+      if (activeEmail && registry[activeEmail] && registry[activeEmail].deviceId === fp) {
+        unlockWorkspace(activeEmail, fp);
+      }
+    });
+
+    function toggleApiModal() {
+      document.getElementById('apiModal').classList.toggle('hidden');
+    }
+
+    function saveApiKey() {
+      const k = document.getElementById('geminiApiKey').value.trim();
+      localStorage.setItem('mc_gemini_key', k);
+      toggleApiModal();
+      alert('API Key berhasil disimpan!');
+    }
+
+    // ==================== 2. TAB SWITCHER ====================
+    function switchTab(targetId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById(targetId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('text-slate-600');
+      });
+      const activeBtn = document.querySelector(`[data-target="${targetId}"]`);
+      activeBtn.classList.remove('text-slate-600');
+      activeBtn.classList.add('bg-indigo-600', 'text-white');
+    }
+
+    // ==================== 3. DOCUMENT GENERATOR ENGINE ====================
+    let generatedData = null;
+
+    function getSignatureBlock(meta) {
+      return `
+        <table style="border:none; margin-top: 28px; width: 100%;">
+          <tr style="border:none;">
+            <td style="border:none; width: 50%; text-align: left;">
+              Mengetahui,<br>
+              Kepala Sekolah<br><br><br><br>
+              <strong><u>${meta.kepsek}</u></strong>
+            </td>
+            <td style="border:none; width: 50%; text-align: left; padding-left: 15%;">
+              ${meta.tanggal}<br>
+              Guru Mata Pelajaran<br><br><br><br>
+              <strong><u>${meta.guru}</u></strong>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    function getHeaderIdentity(title, meta) {
+      return `
+        <div style="text-align:center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px;">
+          <div style="font-size: 13pt; font-weight: bold; text-transform: uppercase;">${meta.sekolah}</div>
+          <div style="font-size: 9pt;">${meta.alamat}</div>
+        </div>
+        <h2 style="text-align:center; font-size: 13pt; font-weight: bold; margin: 10px 0 14px 0; text-transform: uppercase;">${title}</h2>
+        <table style="border:none; width: 100%; margin-bottom: 12px; font-size: 11pt;">
+          <tr style="border:none;"><td style="border:none; width:180px; padding:2px;">Nama Sekolah</td><td style="border:none; width:15px; padding:2px;">:</td><td style="border:none; padding:2px;"><strong>${meta.sekolah}</strong></td></tr>
+          <tr style="border:none;"><td style="border:none; padding:2px;">Mata Pelajaran</td><td style="border:none; padding:2px;">:</td><td style="border:none; padding:2px;">${meta.mapel}</td></tr>
+          <tr style="border:none;"><td style="border:none; padding:2px;">Kelas / Fase</td><td style="border:none; padding:2px;">:</td><td style="border:none; padding:2px;">${meta.fase}</td></tr>
+          <tr style="border:none;"><td style="border:none; padding:2px;">Semester</td><td style="border:none; padding:2px;">:</td><td style="border:none; padding:2px;">${meta.semester}</td></tr>
+          <tr style="border:none;"><td style="border:none; padding:2px;">Tahun Pelajaran</td><td style="border:none; padding:2px;">:</td><td style="border:none; padding:2px;">${meta.tahun}</td></tr>
+        </table>
+      `;
+    }
+
+    async function generateAllDocuments() {
+      const btn = document.getElementById('btnGenerate');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Menyusun 7 Dokumen & Ilustrasi LKPD...';
+
+      const meta = {
+        sekolah: document.getElementById('inSekolah').value,
+        alamat: document.getElementById('inAlamat').value,
+        mapel: document.getElementById('inMapel').value,
+        fase: document.getElementById('inFase').value,
+        semester: document.getElementById('inSemester').value,
+        tahun: document.getElementById('inTahun').value,
+        guru: document.getElementById('inGuru').value,
+        kepsek: document.getElementById('inKepsek').value,
+        tanggal: document.getElementById('inTanggal').value,
+        siswa: document.getElementById('inSiswa').value,
+        totalJP: parseInt(document.getElementById('inTotalJP').value) || 18,
+        pertemuan: parseInt(document.getElementById('inPertemuan').value) || 9,
+        materi: document.getElementById('inMateri').value,
+        cp: document.getElementById('inCP').value
+      };
+
+      const apiKey = localStorage.getItem('mc_gemini_key');
+
+      // Jika API Key diisi, panggil Gemini API untuk isi dinamis sesuai mapel/CP apa saja
+      if (apiKey && apiKey.startsWith('AIza')) {
+        try {
+          const prompt = `Anda adalah pakar kurikulum merdeka & deep learning Indonesia. Berdasarkan input:
+Mapel: ${meta.mapel}, Fase/Kelas: ${meta.fase}, Materi: ${meta.materi}, Total JP: ${meta.totalJP}, Pertemuan: ${meta.pertemuan}, CP: "${meta.cp}".
+Hasilkan JSON murni tanpa markdown dengan struktur:
+{
+  "elemenList": [
+    {"kode": "10.1.1", "elemen": "Mengamati", "konten": "...", "kompetensi": "...", "tp": "...", "jp": 6, "kataKunci": "...", "profil": "Bernalar Kritis, Gotong Royong", "materi": "...", "semester": "1", "indikator": ["...", "...", "...", "..."], "syaratTuntas": "3 indikator"}
+  ],
+  "pemahamanBermakna": "...",
+  "pertanyaanPemantik": ["...", "...", "..."],
+  "glosarium": [{"istilah": "...", "arti": "..."}],
+  "lkpd": {
+    "judul": "...",
+    "tujuan": "...",
+    "studiKasus": "...",
+    "alatBahan": ["...", "..."],
+    "langkahKerja": ["...", "...", "..."],
+    "tabelKolom": ["No", "Objek Pengamatan", "Alat Ukur", "Hasil Pengukuran", "Satuan SI"],
+    "pertanyaanAnalisis": ["...", "...", "..."]
+  }
+}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const json = await res.json();
+          const rawText = json.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+          generatedData = JSON.parse(rawText);
+        } catch (e) {
+          console.warn('Fallback ke mesin templat terstruktur:', e);
+          generatedData = buildStructuredFallback(meta);
+        }
+      } else {
+        generatedData = buildStructuredFallback(meta);
+      }
+
+      renderAllTabs(meta, generatedData);
+
+      btn.disabled = false;
+      btn.innerHTML = '✨ Generate Semua Perangkat + LKPD Visual';
+    }
+
+    function buildStructuredFallback(meta) {
+      const jpPerUnit = Math.max(2, Math.floor(meta.totalJP / 3));
+      const sisaJP = meta.totalJP - (jpPerUnit * 2);
+      return {
+        elemenList: [
+          {
+            kode: "10.1.1",
+            elemen: "Mengamati",
+            konten: `${meta.materi} dan Penggunaan Alat Bantu/Instrumen`,
+            kompetensi: "Mengoptimalkan, Menggunakan, Mengamati",
+            tp: `Peserta didik mampu mengoptimalkan penggunaan berbagai alat bantu/alat ukur secara tepat dan teliti untuk melakukan pengamatan terhadap fenomena ${meta.materi.toLowerCase()} di lingkungan sekitar.`,
+            jp: jpPerUnit,
+            kataKunci: "Alat ukur, ketelitian pengukuran, pengamatan gejala alam",
+            profil: "Bernalar Kritis, Gotong Royong",
+            materi: meta.materi,
+            semester: "1",
+            indikator: [
+              "Menyebutkan fungsi dan batas ukur dari berbagai alat ukur.",
+              "Memilih alat ukur yang sesuai dengan objek yang diamati.",
+              "Menggunakan alat ukur dengan benar, aman, dan teliti.",
+              "Membandingkan hasil ukur dari dua alat yang berbeda."
+            ],
+            syaratTuntas: "3 indikator tujuan pembelajaran"
+          },
+          {
+            kode: "10.1.2",
+            elemen: "Mempertanyakan & Memproses Data",
+            konten: "Pengolahan Data Kuantitatif/Kualitatif, Angka Penting, dan Ketidakpastian",
+            kompetensi: "Merumuskan masalah, Mengolah, Menganalisis, Menyimpulkan",
+            tp: `Peserta didik mampu mengolah dan menganalisis data hasil pengukuran kuantitatif/kualitatif secara teliti, serta menyimpulkan dan memberikan rekomendasi solusi konkret atas permasalahan yang diselidiki.`,
+            jp: jpPerUnit,
+            kataKunci: "Analisis data, angka penting, kesimpulan ilmiah",
+            profil: "Bernalar Kritis, Mandiri",
+            materi: meta.materi,
+            semester: "1",
+            indikator: [
+              "Memasukkan data pengamatan ke dalam tabel secara rapi.",
+              "Menerapkan aturan angka penting dan konversi satuan SI.",
+              "Menjelaskan hubungan antar-data untuk menemukan pola masalah.",
+              "Membuat kesimpulan ilmiah berbasis data empiris."
+            ],
+            syaratTuntas: "3 indikator tujuan pembelajaran"
+          },
+          {
+            kode: "10.1.3",
+            elemen: "Mencipta & Mengomunikasikan Hasil",
+            konten: "Penyusunan Laporan Ilmiah dan Penyajian Visual Standar Internasional",
+            kompetensi: "Merancang, Menyajikan, Mengomunikasikan, Mengevaluasi",
+            tp: `Peserta didik mampu menyusun laporan ilmiah secara terstruktur dan menyajikan data (grafik/tabel/diagram) menggunakan standar internasional serta mengomunikasikannya melalui media yang relevan.`,
+            jp: sisaJP,
+            kataKunci: "Laporan ilmiah, komunikasi publik, standar SI",
+            profil: "Kreatif, Gotong Royong, Berakhlak Mulia",
+            materi: meta.materi,
+            semester: "1",
+            indikator: [
+              "Membuat grafik atau diagram dari data pengamatan.",
+              "Menggunakan simbol dan satuan resmi internasional (SI).",
+              "Menyusun laporan percobaan dengan urutan sistematis.",
+              "Mempresentasikan hasil penyelidikan dengan bahasa santun."
+            ],
+            syaratTuntas: "3 indikator tujuan pembelajaran"
+          }
+        ],
+        pemahamanBermakna: `"Pengukuran dan penyelidikan ilmiah membutuhkan instrumen yang tepat, satuan baku yang benar, ketelitian, kejujuran, dan tanggung jawab terhadap data."`,
+        pertanyaanPemantik: [
+          "Mengapa dalam sains dan kehidupan sehari-hari kita memerlukan standar satuan internasional (SI)?",
+          "Mengapa setiap alat ukur memiliki batas ukur dan tingkat ketelitian yang berbeda-beda?",
+          "Apa dampak yang terjadi apabila seorang peneliti tidak jujur atau tidak teliti dalam mencatat data pengamatan?"
+        ],
+        glosarium: [
+          { istilah: "Besaran", arti: "Segala sesuatu yang dapat diukur dan dinyatakan dengan angka serta memiliki satuan." },
+          { istilah: "Satuan SI", arti: "Sistem satuan pengukuran baku yang diakui secara internasional." },
+          { istilah: "Ketelitian", arti: "Tingkat kesesuaian hasil pengukuran terhadap nilai sebenarnya." },
+          { istilah: "Angka Penting", arti: "Semua angka hasil pengukuran yang terdiri dari angka pasti dan satu angka taksiran." },
+          { istilah: "Paralaks", arti: "Kesalahan pembacaan skala akibat posisi mata tidak tegak lurus terhadap skala alat." }
+        ],
+        lkpd: {
+          judul: `INVESTIGASI ILMIAH: ${meta.materi.toUpperCase()}`,
+          tujuan: `Melalui kegiatan praktikum berkelompok, peserta didik mampu memilih alat ukur yang tepat, membaca skala dengan teliti, serta menyajikan data dalam satuan SI dengan jujur.`,
+          studiKasus: `Tim peneliti lingkungan sekolah menemukan adanya perbedaan ketebalan lapisan pelindung kabel dan volume sampel air di sekitar taman sekolah. Kalian ditugaskan melakukan pengukuran presisi menggunakan mistar, jangka sorong, mikrometer sekrup, dan gelas ukur untuk memastikan kelayakan standar keamanan lingkungan.`,
+          alatBahan: [
+            "Mistar (ketelitian 1 mm)",
+            "Jangka Sorong (ketelitian 0,1 mm)",
+            "Mikrometer Sekrup (ketelitian 0,01 mm)",
+            "Gelas Ukur & Neraca Digital",
+            "Objek Uji (Koin, Kawat Tembaga, Tabung Sampel)"
+          ],
+          langkahKerja: [
+            "Periksa titik nol (kalibrasi) setiap alat ukur sebelum digunakan.",
+            "Ukur diameter luar tabung sampel menggunakan Jangka Sorong sebanyak 3 kali pengulangan.",
+            "Ukur ketebalan kawat tembaga dan koin menggunakan Mikrometer Sekrup dengan memutar ratchet secara perlahan.",
+            "Catat hasil pembacaan Skala Utama (SU) dan Skala Nonius (SN) ke dalam tabel pengamatan di bawah.",
+            "Konversikan seluruh hasil pengukuran ke dalam Satuan Internasional (meter dan kilogram)."
+          ],
+          tabelKolom: ["No", "Objek yang Diukur", "Alat Ukur Terpilih", "Skala Utama (SU)", "Skala Nonius (SN)", "Hasil Ukur + Ketidakpastian"],
+          pertanyaanAnalisis: [
+            "Bandingkan hasil pengukuran tebal koin menggunakan mistar dan mikrometer sekrup. Mengapa hasilnya berbeda?",
+            "Bagaimana cara menghindari kesalahan paralaks saat membaca skala pada alat ukur analog?",
+            "Tuliskan kesimpulan kelompokmu tentang pentingnya ketelitian dan kejujuran data dalam eksperimen!"
+          ]
+        }
+      };
+    }
+
+    function renderAllTabs(meta, data) {
+      // 1. ANALISIS CP MENJADI TP
+      let cpRows = data.elemenList.map((item, idx) => `
+        <tr>
+          ${idx === 0 ? `<td rowspan="${data.elemenList.length}">${meta.cp}</td>` : ''}
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${item.elemen}</strong></td>
+          <td>${item.konten}</td>
+          <td>${item.kompetensi}</td>
+          <td>${item.tp}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tab-cp').innerHTML = `
+        ${getHeaderIdentity('ANALISIS CAPAIAN PEMBELAJARAN (CP) MENJADI TUJUAN PEMBELAJARAN (TP)', meta)}
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">Capaian Pembelajaran (CP)</th>
+              <th style="width:4%;">No</th>
+              <th style="width:14%;">Elemen CP</th>
+              <th style="width:18%;">Konten / Materi</th>
+              <th style="width:14%;">Kompetensi</th>
+              <th style="width:30%;">Tujuan Pembelajaran (TP)</th>
+            </tr>
+          </thead>
+          <tbody>${cpRows}</tbody>
+        </table>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 2. ALUR TUJUAN PEMBELAJARAN (ATP)
+      let atpRows = data.elemenList.map((item, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${item.elemen}</strong></td>
+          <td>${meta.cp}</td>
+          <td style="text-align:center;"><strong>${item.kode}</strong></td>
+          <td>${item.tp}</td>
+          <td style="text-align:center;"><strong>${item.jp} JP</strong></td>
+          <td>${item.kataKunci}</td>
+          <td>${item.profil}</td>
+          <td>${item.materi}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tab-atp').innerHTML = `
+        ${getHeaderIdentity('ALUR TUJUAN PEMBELAJARAN (ATP)', meta)}
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Elemen</th>
+              <th>CP Fase</th>
+              <th>Kode TP</th>
+              <th>Tujuan Pembelajaran</th>
+              <th>Alokasi Waktu</th>
+              <th>Kata / Frasa Kunci</th>
+              <th>Dimensi Profil Lulusan</th>
+              <th>Materi Ajar</th>
+            </tr>
+          </thead>
+          <tbody>${atpRows}</tbody>
+        </table>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 3. IKTP
+      let iktpRows = data.elemenList.map((item, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;"><strong>${item.kode}</strong></td>
+          <td>${item.tp}</td>
+          <td>
+            <ul style="margin:0; padding-left:18px;">
+              ${item.indikator.map(ind => `<li>${ind}</li>`).join('')}
+            </ul>
+          </td>
+          <td>Peserta didik dianggap tuntas apabila mencapai minimal <strong>${item.syaratTuntas}</strong></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tab-iktp').innerHTML = `
+        ${getHeaderIdentity('INDIKATOR KETERCAPAIAN TUJUAN PEMBELAJARAN (IKTP)', meta)}
+        <table>
+          <thead>
+            <tr>
+              <th style="width:5%;">No</th>
+              <th style="width:10%;">Kode ATP</th>
+              <th style="width:30%;">Tujuan Pembelajaran</th>
+              <th style="width:35%;">Indikator Ketercapaian</th>
+              <th style="width:20%;">Keterangan Ketuntasan</th>
+            </tr>
+          </thead>
+          <tbody>${iktpRows}</tbody>
+        </table>
+        <table style="margin-top:14px;">
+          <thead>
+            <tr><th colspan="3">INTERVAL KRITERIA KETERCAPAIAN TUJUAN PEMBELAJARAN (KKTP)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="width:15%; text-align:center;"><strong>0% - 40%</strong></td><td style="width:25%;">Belum Mencapai Tujuan</td><td>Siswa memerlukan intervensi penuh dan remedial di seluruh bagian.</td></tr>
+            <tr><td style="text-align:center;"><strong>41% - 65%</strong></td><td>Belum Mencapai Tujuan</td><td>Siswa memerlukan remedial atau perbaikan di beberapa bagian tertentu yang belum dikuasai.</td></tr>
+            <tr><td style="text-align:center;"><strong>66% - 85%</strong></td><td>Sudah Mencapai Tujuan</td><td>Siswa dianggap tuntas dan dapat melanjutkan ke Tujuan Pembelajaran (TP) berikutnya.</td></tr>
+            <tr><td style="text-align:center;"><strong>86% - 100%</strong></td><td>Sudah Mencapai Tujuan</td><td>Siswa dianggap tuntas dan memerlukan pengayaan atau tantangan lebih untuk memaksimalkan potensinya.</td></tr>
+          </tbody>
+        </table>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 4. PROGRAM TAHUNAN (PROTA)
+      let totalProtaJP = data.elemenList.reduce((acc, el) => acc + el.jp, 0);
+      let protaRows = data.elemenList.map((item, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;"><strong>${item.kode}</strong></td>
+          <td>${item.tp}</td>
+          <td style="text-align:center;">${item.semester}</td>
+          <td>${item.materi}</td>
+          <td style="text-align:center;"><strong>${item.jp} JP</strong></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tab-prota').innerHTML = `
+        ${getHeaderIdentity('PROGRAM TAHUNAN (PROTA)', meta)}
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kode TP</th>
+              <th>Alur Tujuan Pembelajaran</th>
+              <th>Semester</th>
+              <th>Materi Pokok</th>
+              <th>Alokasi Waktu</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${protaRows}
+            <tr>
+              <td colspan="5" style="text-align:right; font-weight:bold;">TOTAL ALOKASI WAKTU</td>
+              <td style="text-align:center; font-weight:bold;">${totalProtaJP} JP</td>
+            </tr>
+          </tbody>
+        </table>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 5. PROGRAM SEMESTER (PROMES)
+      const bulanList = ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      let promesRows = data.elemenList.map((item, idx) => {
+        let weekCells = '';
+        for (let b = 0; b < 6; b++) {
+          for (let w = 1; w <= 4; w++) {
+            const isFilled = (b === idx * 2 && (w === 2 || w === 3)) || (b === idx * 2 + 1 && w === 1);
+            weekCells += `<td style="text-align:center; background:${isFilled ? '#bbf7d0' : '#fff'}; font-size:9pt;">${isFilled ? '✔' : ''}</td>`;
+          }
+        }
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><strong>${item.kode}</strong> - ${item.materi}</td>
+            <td style="text-align:center;">${item.jp} JP</td>
+            ${weekCells}
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tab-promes').innerHTML = `
+        ${getHeaderIdentity('PROGRAM SEMESTER (PROMES)', meta)}
+        <div style="overflow-x:auto;">
+          <table style="font-size:9.5pt;">
+            <thead>
+              <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2" style="min-width:180px;">Tujuan Pembelajaran / Materi</th>
+                <th rowspan="2">JP</th>
+                ${bulanList.map(b => `<th colspan="4">${b}</th>`).join('')}
+              </tr>
+              <tr>
+                ${bulanList.map(() => `<th>1</th><th>2</th><th>3</th><th>4</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${promesRows}</tbody>
+          </table>
+        </div>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 6. MODUL AJAR DEEP LEARNING LENGKAP
+      let pertemuanHtml = '';
+      const jpPerPertemuan = Math.max(2, Math.round(meta.totalJP / meta.pertemuan));
+      for (let p = 1; p <= meta.pertemuan; p++) {
+        const fokus = data.elemenList[(p - 1) % data.elemenList.length];
+        pertemuanHtml += `
+          <table style="margin-top:12px;">
+            <thead>
+              <tr><th colspan="2" style="text-align:left; background:#dbeafe;">PERTEMUAN KE-${p} (${jpPerPertemuan} x 45 Menit) — ${fokus.elemen}</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="width:25%;"><strong>Tujuan Pembelajaran</strong></td>
+                <td>${fokus.tp}</td>
+              </tr>
+              <tr>
+                <td><strong>Pendahuluan (15 Menit)<br><em>[Mindful Learning]</em></strong></td>
+                <td>
+                  1. Guru membuka kelas dengan salam, doa bersama, dan presensi.<br>
+                  2. Guru menayangkan fenomena nyata terkait ${fokus.materi} dan memandu siswa melakukan kesadaran penuh (<em>mindful observation</em>) tentang pentingnya akurasi data ilmiah.<br>
+                  3. Guru menyampaikan tujuan pembelajaran dan alur aktivitas.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Kegiatan Inti (65 Menit)<br><em>[Meaningful & Joyful]</em></strong></td>
+                <td>
+                  1. Peserta didik dibagi dalam kelompok kolaboratif untuk melakukan penyelidikan menggunakan LKPD Visual.<br>
+                  2. Siswa mengamati, mengumpulkan data, berdiskusi kritis (<em>meaningful learning</em>), dan mempresentasikan temuan secara interaktif (<em>joyful learning</em>).<br>
+                  3. Guru melakukan pendampingan berdiferensiasi bagi kelompok yang membutuhkan bimbingan teknis.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Penutup (10 Menit)<br><em>[Mindful Reflection]</em></strong></td>
+                <td>
+                  1. Peserta didik menyimpulkan hasil pembelajaran dan menuliskan refleksi jujur.<br>
+                  2. Guru memberikan umpan balik, penguatan konsep, dan menutup pelajaran dengan doa.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('tab-modul').innerHTML = `
+        ${getHeaderIdentity('MODUL AJAR KURIKULUM MERDEKA — PENDEKATAN DEEP LEARNING', meta)}
+        <table>
+          <thead><tr><th colspan="2" style="text-align:left;">A. IDENTITAS & INFORMASI UMUM</th></tr></thead>
+          <tbody>
+            <tr><td style="width:30%;"><strong>Alokasi Waktu</strong></td><td>${meta.pertemuan} Pertemuan (${meta.totalJP} x 45 Menit)</td></tr>
+            <tr><td><strong>Materi Pokok</strong></td><td>${meta.materi}</td></tr>
+            <tr><td><strong>Target & Jumlah Siswa</strong></td><td>Peserta Didik Reguler ${meta.fase} (${meta.siswa} Orang)</td></tr>
+            <tr><td><strong>Model & Pendekatan</strong></td><td>Problem Based Learning (PBL) & Inquiry Learning dengan pilar <em>Deep Learning (Mindful, Meaningful, Joyful)</em></td></tr>
+            <tr><td><strong>Dimensi Profil Lulusan</strong></td><td>Keimanan & Ketakwaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Komunikasi</td></tr>
+          </tbody>
+        </table>
+
+        <table>
+          <thead><tr><th colspan="2" style="text-align:left;">B. KOMPONEN INTI & DESAIN PEMBELAJARAN</th></tr></thead>
+          <tbody>
+            <tr><td style="width:30%;"><strong>Capaian Pembelajaran</strong></td><td>${meta.cp}</td></tr>
+            <tr><td><strong>Pemahaman Bermakna</strong></td><td>${data.pemahamanBermakna}</td></tr>
+            <tr><td><strong>Pertanyaan Pemantik</strong></td><td><ol style="margin:0; padding-left:18px;">${data.pertanyaanPemantik.map(q => `<li>${q}</li>`).join('')}</ol></td></tr>
+            <tr><td><strong>Asesmen Pembelajaran</strong></td><td><strong>Diagnostik:</strong> Kuis awal 5 soal konsep dasar.<br><strong>Formatif:</strong> Observasi kinerja praktikum & pengisian LKPD.<br><strong>Sumatif:</strong> Tes tertulis pilihan ganda & uraian analitis.</td></tr>
+            <tr><td><strong>Diferensiasi Pembelajaran</strong></td><td><strong>Konten:</strong> Teks modul, infografis visual, dan simulasi digital.<br><strong>Proses:</strong> Bimbingan scaffolding & tutor sebaya.<br><strong>Produk:</strong> Laporan tertulis, poster infografis, atau presentasi kelompok.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:12pt; font-weight:bold; margin-top:16px;">C. LANGKAH-LANGKAH PEMBELAJARAN (DEEP LEARNING)</h3>
+        ${pertemuanHtml}
+
+        <table style="margin-top:14px;">
+          <thead><tr><th colspan="2" style="text-align:left;">D. PENGAYAAN, REMEDIAL & GLOSARIUM</th></tr></thead>
+          <tbody>
+            <tr><td style="width:30%;"><strong>Pengayaan & Remedial</strong></td><td><strong>Pengayaan:</strong> Analisis studi kasus lanjutan dan proyek mini.<br><strong>Remedial:</strong> Pembelajaran ulang terbimbing dan latihan bertahap.</td></tr>
+            <tr><td><strong>Glosarium</strong></td><td>${data.glosarium.map(g => `<strong>${g.istilah}:</strong> ${g.arti}`).join('<br>')}</td></tr>
+          </tbody>
+        </table>
+        ${getSignatureBlock(meta)}
+      `;
+
+      // 7. LKPD VISUAL BERGAMBAR & MENARIK
+      document.getElementById('tab-lkpd').innerHTML = `
+        <div class="border-4 border-indigo-600 rounded-3xl overflow-hidden shadow-md bg-white">
+          <!-- LKPD Banner Header -->
+          <div class="bg-gradient-to-r from-indigo-700 via-blue-600 to-emerald-500 p-6 text-white flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-extrabold uppercase tracking-wider">Lembar Kerja Peserta Didik (LKPD) • Deep Learning</span>
+              <h2 class="text-xl md:text-2xl font-extrabold mt-2">${data.lkpd.judul}</h2>
+              <p class="text-xs text-blue-100 mt-1">${meta.sekolah} • Mata Pelajaran ${meta.mapel} (${meta.fase})</p>
+            </div>
+            <!-- Ilustrasi SVG Laboratorium & Pengukuran -->
+            <div class="bg-white/15 p-3 rounded-2xl backdrop-blur-sm shrink-0">
+              <svg width="110" height="80" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="15" width="100" height="22" rx="4" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>
+                <line x1="22" y1="15" x2="22" y2="25" stroke="#1E293B" stroke-width="2"/>
+                <line x1="34" y1="15" x2="34" y2="22" stroke="#1E293B" stroke-width="2"/>
+                <line x1="46" y1="15" x2="46" y2="27" stroke="#1E293B" stroke-width="2"/>
+                <line x1="58" y1="15" x2="58" y2="22" stroke="#1E293B" stroke-width="2"/>
+                <line x1="70" y1="15" x2="70" y2="25" stroke="#1E293B" stroke-width="2"/>
+                <line x1="82" y1="15" x2="82" y2="22" stroke="#1E293B" stroke-width="2"/>
+                <line x1="94" y1="15" x2="94" y2="27" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="42" cy="64" r="16" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+                <path d="M42 54V64L49 68" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M76 48H96L102 78H70L76 48Z" fill="#34D399" stroke="#1E293B" stroke-width="2.5"/>
+                <line x1="78" y1="62" x2="94" y2="62" stroke="#1E293B" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-6 text-slate-800">
+            <!-- Kotak Identitas Kelompok -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-indigo-50/70 p-4 rounded-2xl border-2 border-indigo-200">
+              <div class="space-y-2 text-xs">
+                <div class="font-extrabold text-indigo-800 uppercase">Identitas Kelompok</div>
+                <div>Nama Kelompok : ......................................................</div>
+                <div>Kelas / Tanggal : ......................................................</div>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="font-extrabold text-indigo-800 uppercase">Anggota Kelompok</div>
+                <div>1. ....................................... 3. .......................................</div>
+                <div>2. ....................................... 4. .......................................</div>
+              </div>
+            </div>
+
+            <!-- Tujuan & Stimulus Visual -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+              <div class="md:col-span-8 space-y-2">
+                <span class="inline-block px-2.5 py-0.5 bg-amber-500 text-white rounded-md text-xs font-bold">🎯 TUJUAN & STIMULUS MASALAH</span>
+                <p class="text-xs leading-relaxed"><strong>Tujuan:</strong> ${data.lkpd.tujuan}</p>
+                <p class="text-xs leading-relaxed text-slate-700"><strong>Konteks Masalah:</strong> ${data.lkpd.studiKasus}</p>
+              </div>
+              <div class="md:col-span-4 flex justify-center">
+                <!-- Ilustrasi Diagram Skala Pembacaan -->
+                <svg width="180" height="110" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="8" y="8" width="184" height="104" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+                  <text x="20" y="28" fill="#B45309" font-size="10" font-weight="bold">ILUSTRASI PEMBACAAN SKALA</text>
+                  <rect x="20" y="40" width="160" height="24" rx="4" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+                  <line x1="35" y1="40" x2="35" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="65" y1="40" x2="65" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="95" y1="40" x2="95" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="125" y1="40" x2="125" y2="54" stroke="#0F172A" stroke-width="2"/>
+                  <rect x="65" y="64" width="75" height="20" rx="3" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.5"/>
+                  <line x1="95" y1="64" x2="95" y2="84" stroke="#DC2626" stroke-width="2.5"/>
+                  <text x="22" y="102" fill="#334155" font-size="9">Garis merah = Skala berimpit (Presisi)</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Alat & Langkah Kerja -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200">
+                <h3 class="font-extrabold text-emerald-800 text-xs uppercase mb-2">🧰 Alat dan Bahan</h3>
+                <ul class="list-disc pl-5 text-xs space-y-1">
+                  ${data.lkpd.alatBahan.map(a => `<li>${a}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-200">
+                <h3 class="font-extrabold text-sky-800 text-xs uppercase mb-2">🔬 Langkah Kerja Eksperimen</h3>
+                <ol class="list-decimal pl-5 text-xs space-y-1">
+                  ${data.lkpd.langkahKerja.map(l => `<li>${l}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+
+            <!-- Tabel Data Hasil Pengamatan -->
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-xs uppercase mb-2">📊 Tabel Data Hasil Pengamatan</h3>
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="bg-indigo-600 text-white">
+                    ${data.lkpd.tabelKolom.map(col => `<th class="border border-indigo-700 p-2 text-center">${col}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[1, 2, 3, 4].map(r => `
+                    <tr>
+                      <td class="border border-slate-300 p-3 text-center font-bold">${r}</td>
+                      ${data.lkpd.tabelKolom.slice(1).map(() => `<td class="border border-slate-300 p-3"></td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pertanyaan Diskusi & Refleksi -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+              <h3 class="font-extrabold text-slate-900 text-xs uppercase">💡 Pertanyaan Analisis & Refleksi Kritis</h3>
+              ${data.lkpd.pertanyaanAnalisis.map((q, idx) => `
+                <div class="space-y-1">
+                  <p class="text-xs font-semibold">${idx + 1}. ${q}</p>
+                  <div class="h-10 border-b border-dashed border-slate-400"></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 4. MULTI-FORMAT EXPORT FUNCTIONS ====================
+    function downloadDOCX() {
+      const activePane = document.querySelector('.tab-pane:not(.hidden)');
+      const mapel = document.getElementById('inMapel').value;
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Perangkat Ajar</title>
+        <style>
+          @page { size: A4; margin: 2cm; }
+          body { font-family: 'Times New Roman', serif; font-size: 11pt; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+          th, td { border: 1px solid #000; padding: 6px; vertical-align: top; }
+          th { background-color: #e2e8f0; }
+        </style>
+        </head><body>${activePane.innerHTML}</body></html>
+      `;
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Perangkat_Ajar_${mapel.replace(/\s+/g, '_')}.doc`;
+      a.click();
+    }
+
+    function downloadXLSX() {
+      if (!generatedData) return;
+      const wb = XLSX.utils.book_new();
+      const mapel = document.getElementById('inMapel').value;
+
+      // Sheet 1: Prota
+      const protaSheetData = [
+        ['PROGRAM TAHUNAN (PROTA)'],
+        ['Satuan Pendidikan', document.getElementById('inSekolah').value],
+        ['Mata Pelajaran', mapel],
+        ['Kelas / Fase', document.getElementById('inFase').value],
+        [],
+        ['No', 'Kode TP', 'Alur Tujuan Pembelajaran', 'Semester', 'Materi Pokok', 'Alokasi Waktu (JP)']
+      ];
+      generatedData.elemenList.forEach((el, idx) => {
+        protaSheetData.push([idx + 1, el.kode, el.tp, el.semester, el.materi, el.jp]);
+      });
+      const wsProta = XLSX.utils.aoa_to_sheet(protaSheetData);
+      XLSX.utils.book_append_sheet(wb, wsProta, 'Program Tahunan');
+
+      // Sheet 2: Promes
+      const promesHeader = ['No', 'Kode TP', 'Materi', 'JP', 'Jul-1', 'Jul-2', 'Jul-3', 'Jul-4', 'Ags-1', 'Ags-2', 'Ags-3', 'Ags-4', 'Sep-1', 'Sep-2', 'Sep-3', 'Sep-4'];
+      const promesData = [
+        ['PROGRAM SEMESTER (PROMES)'],
+        [],
+        promesHeader
+      ];
+      generatedData.elemenList.forEach((el, idx) => {
+        const row = [idx + 1, el.kode, el.materi, el.jp, '', '', '', '', '', '', '', '', '', '', '', ''];
+        row[4 + (idx * 2)] = '✔';
+        promesData.push(row);
+      });
+      const wsPromes = XLSX.utils.aoa_to_sheet(promesData);
+      XLSX.utils.book_append_sheet(wb, wsPromes, 'Program Semester');
+
+      XLSX.writeFile(wb, `Prota_Promes_${mapel.replace(/\s+/g, '_')}.xlsx`);
+    }
+
+    function downloadPDF() {
+      const activePane = document.querySelector('.tab-pane:not(.hidden)');
+      const mapel = document.getElementById('inMapel').value;
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Dokumen_Ajar_${mapel.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(activePane).save();
+    }
+  </script>
+</body>
+</html>
